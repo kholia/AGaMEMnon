@@ -3149,6 +3149,9 @@ def _cmd_build_once(a):
     if a.pin: env["AGAMEMNON_PIN"] = a.pin
     if a.baseline: env["AGAMEMNON_BASELINE"] = a.baseline
     if a.pcf:
+        if env.get("AGAMEMNON_DEVICE") == "AGRV2KQ32" and not a.uarch:
+            print("error: AGRV2KQ32 physical pin constraints require --uarch")
+            sys.exit(2)
         try:
             _pcf = _read_pcf(a.pcf)
         except ValueError as e:
@@ -3720,8 +3723,10 @@ def _cmd_build_once(a):
                             env["AGAMEMNON_DUAL_LUT_CONST"])
         if a.pcf:
             emit_env += ["AGAMEMNON_PHYSICAL_IO=1", "AGAMEMNON_PADFEED_TOP=1",
-                         "AGAMEMNON_HARDEN_PADFEED=1", "AGAMEMNON_LEFT_PAD_OUT=1"]
-            env["AGAMEMNON_LEFT_PAD_OUT"] = "1"
+                         "AGAMEMNON_HARDEN_PADFEED=1"]
+            if env.get("AGAMEMNON_DEVICE", special_routes.DEVICE) == special_routes.DEVICE:
+                emit_env.append("AGAMEMNON_LEFT_PAD_OUT=1")
+                env["AGAMEMNON_LEFT_PAD_OUT"] = "1"
         ignored_cache_env = {"AGAMEMNON_DEVDB", "AGAMEMNON_OSS", "AGAMEMNON_UARCH_NEXTPNR",
                              "AGAMEMNON_UARCH_NEXTPNR_RUNTIME", "AGAMEMNON_BASELINE",
                              "AGAMEMNON_PCF_JSON", "AGAMEMNON_PIN", "AGAMEMNON_PIN_CELLS",
